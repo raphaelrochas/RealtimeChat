@@ -1,0 +1,60 @@
+# Real-Time Chat Application (V0)
+
+A real-time chat application built with **Go** and **Gorilla WebSocket**.
+
+## Init the Project
+
+You can run the application in two ways:
+
+### Docker:
+Build the image:
+
+```bash
+docker build -t realtimechat .
+```
+
+Run the countainer
+```bash
+docker run -d --name realtimechat -p 3030:3030 realtimechat
+```
+
+### Without Docker:
+You need to install golang!
+
+For the dependencies:
+
+```bash
+go mod tidy
+go run ./cmd/server
+```
+***Make sure you have a .env file with a JWT set.***
+
+## Authentication
+Connecting to the WebSocket requires a **JWT** signed with **HS256**. 
+The token must include:
+- `user_id` (UUID)
+- `room_id` (UUID)
+- `username` (String)
+
+### Generate a Token
+Post your information to the local endpoint to receive your access token:
+```bash
+curl -X POST http://localhost:3030/token \
+  -H "Content-Type: application/json" \
+  -d '{
+    "user_id": "your-uuid-here",
+    "room_id": "your-room-name", 
+    "username": "your_username"
+  }'
+```
+You can use wscat or your browser to establish a connection:
+
+```bash
+wscat -c "ws://localhost:3030/ws/messaging?token=YOUR_TOKEN"
+```
+
+Once connected, send your messages using the following JSON format:
+
+```json
+{"content": "Hello World!"}
+```
